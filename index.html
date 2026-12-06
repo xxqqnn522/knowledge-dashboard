@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>知识付费内容热度分析与选题推荐平台</title>
+  <link rel="stylesheet" href="css/style.css?v=20261129c" />
+</head>
+<body>
+  <div class="dashboard-bg"></div>
+
+  <div class="dashboard-container">
+    <!-- 顶部标题栏 -->
+    <header class="dashboard-header">
+      <div class="header-left">
+        <div class="status-row">
+          <span class="badge-live" id="statusBadge">
+            <i class="dot mock" id="statusDot"></i>
+            <span id="statusText">数据加载中...</span>
+          </span>
+          <span class="update-meta" id="updateMeta">更新于 --:-- · 下次更新 --:--</span>
+        </div>
+        <span class="subtitle">数据来源：B站 / 喜马拉雅 / 微信读书 / 稀土掘金 / CSDN（多平台实时采集）</span>
+      </div>
+
+      <div class="header-center">
+        <h1 class="main-title">知识付费内容热度分析与选题推荐平台</h1>
+        <div class="title-glow-line"></div>
+      </div>
+
+      <div class="header-right">
+        <label class="filter-box" for="domainFilter">
+          <span class="filter-label">领域筛选</span>
+          <select id="domainFilter" class="filter-select">
+            <option value="all">全部领域（默认对比）</option>
+          </select>
+        </label>
+        <button id="refreshBtn" class="refresh-btn" type="button" title="立即从B站采集最新数据">
+          <span class="refresh-icon">⟳</span>
+          <span class="refresh-label">立即刷新</span>
+        </button>
+        <div class="clock-box" id="liveClock">--:--:--</div>
+      </div>
+    </header>
+
+    <!-- 三栏主体 -->
+    <main class="dashboard-main">
+      <!-- 左栏 -->
+      <section class="col-side col-left">
+        <article class="panel panel-tall">
+          <span class="corner corner-tl"></span><span class="corner corner-tr"></span>
+          <span class="corner corner-bl"></span><span class="corner corner-br"></span>
+          <div class="panel-header">
+            <h2 class="panel-title">各领域热度排行</h2>
+            <div class="panel-badges">
+              <span class="source-chip mock" data-source-for="domainRanking">示例</span>
+              <span class="panel-tag">点击柱状可筛选</span>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div id="chartDomainRank" class="chart-box"></div>
+          </div>
+        </article>
+
+        <article class="panel">
+          <span class="corner corner-tl"></span><span class="corner corner-tr"></span>
+          <span class="corner corner-bl"></span><span class="corner corner-br"></span>
+          <div class="panel-header">
+            <h2 class="panel-title">平台内容分布</h2>
+            <div class="panel-badges">
+              <span class="source-chip mock" data-source-for="platformDistribution">示例数据</span>
+              <span class="panel-tag">五大内容源占比</span>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div id="chartPlatformPie" class="chart-box"></div>
+          </div>
+        </article>
+
+        <article class="panel">
+          <span class="corner corner-tl"></span><span class="corner corner-tr"></span>
+          <span class="corner corner-bl"></span><span class="corner corner-br"></span>
+          <div class="panel-header">
+            <h2 class="panel-title">课程价格区间 vs 销量</h2>
+            <div class="panel-badges">
+              <span class="source-chip mock" data-source-for="priceVsSales">示例数据</span>
+              <span class="panel-tag">付费分布与热度</span>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div id="chartPriceSales" class="chart-box"></div>
+          </div>
+        </article>
+      </section>
+
+      <!-- 中栏 -->
+      <section class="col-center">
+        <!-- 顶部 KPI 指标条 -->
+        <div class="kpi-strip">
+          <div class="kpi-card">
+            <span class="corner corner-tl"></span><span class="corner corner-br"></span>
+            <div class="kpi-label">采集内容总数</div>
+            <div class="kpi-value" id="kpiTotal">0</div>
+            <div class="kpi-sub">多源累计入库 <span class="up">五大平台</span></div>
+          </div>
+          <div class="kpi-card">
+            <span class="corner corner-tl"></span><span class="corner corner-br"></span>
+            <div class="kpi-label">覆盖知识领域</div>
+            <div class="kpi-value" id="kpiDomains">0</div>
+            <div class="kpi-sub">跟踪关键词 <span class="accent">22 个</span></div>
+          </div>
+          <div class="kpi-card">
+            <span class="corner corner-tl"></span><span class="corner corner-br"></span>
+            <div class="kpi-label">评论样本数</div>
+            <div class="kpi-value" id="kpiComments">0</div>
+            <div class="kpi-sub">情感词典分析 <span class="up">自动评分</span></div>
+          </div>
+          <div class="kpi-card">
+            <span class="corner corner-tl"></span><span class="corner corner-br"></span>
+            <div class="kpi-label">今日新增</div>
+            <div class="kpi-value" id="kpiToday">0</div>
+            <div class="kpi-sub">热门选题 <span class="accent">Top 10</span></div>
+          </div>
+        </div>
+
+        <article class="panel panel-center-top">
+          <span class="corner corner-tl"></span><span class="corner corner-tr"></span>
+          <span class="corner corner-bl"></span><span class="corner corner-br"></span>
+          <div class="panel-header">
+            <h2 class="panel-title">话题热度趋势</h2>
+            <div class="panel-badges">
+              <span class="source-chip mock" data-source-for="trend">示例</span>
+              <span class="panel-tag" id="trendSubTag">近12个月 · Top 5 领域</span>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div id="chartTrendLine" class="chart-box"></div>
+          </div>
+        </article>
+
+        <article class="panel panel-center-bottom">
+          <span class="corner corner-tl"></span><span class="corner corner-tr"></span>
+          <span class="corner corner-bl"></span><span class="corner corner-br"></span>
+          <div class="panel-header">
+            <h2 class="panel-title">热门关键词气泡（可拖拽）</h2>
+            <div class="panel-badges">
+              <span class="source-chip mock" data-source-for="keywords">示例</span>
+              <span class="panel-tag">拖拽释放回弹 · 点击联动</span>
+            </div>
+          </div>
+          <div class="panel-body bubble-panel-body">
+            <div id="bubbleField" class="bubble-field">
+              <canvas></canvas>
+              <div class="bubble-tooltip"></div>
+            </div>
+            <div id="bubbleLegend" class="bubble-legend"></div>
+          </div>
+        </article>
+      </section>
+
+      <!-- 右栏 -->
+      <section class="col-side col-right">
+        <article class="panel">
+          <span class="corner corner-tl"></span><span class="corner corner-tr"></span>
+          <span class="corner corner-bl"></span><span class="corner corner-br"></span>
+          <div class="panel-header">
+            <h2 class="panel-title">蓝海选题推荐</h2>
+            <div class="panel-badges">
+              <span class="source-chip mock" data-source-for="blueOcean">示例</span>
+              <span class="panel-tag">点击蓝点跳转源站</span>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div id="chartBlueOcean" class="chart-box"></div>
+          </div>
+        </article>
+
+        <article class="panel">
+          <span class="corner corner-tl"></span><span class="corner corner-tr"></span>
+          <span class="corner corner-bl"></span><span class="corner corner-br"></span>
+          <div class="panel-header">
+            <h2 class="panel-title">评论情感分析</h2>
+            <div class="panel-badges">
+              <span class="source-chip mock" data-source-for="sentimentByDomain">示例</span>
+              <span class="panel-tag" id="sentimentSubTag">正面 / 中性 / 负面占比</span>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div id="chartSentiment" class="chart-box"></div>
+          </div>
+        </article>
+
+        <article class="panel panel-table">
+          <span class="corner corner-tl"></span><span class="corner corner-tr"></span>
+          <span class="corner corner-bl"></span><span class="corner corner-br"></span>
+          <div class="panel-header">
+            <h2 class="panel-title">选题推荐榜</h2>
+            <div class="panel-badges">
+              <span class="source-chip mock" data-source-for="recommendations">示例</span>
+              <span class="panel-tag">点击行定位 · 悬停暂停</span>
+            </div>
+          </div>
+          <div class="panel-body table-wrapper">
+            <div class="table-head">
+              <span>排名</span>
+              <span>推荐选题</span>
+              <span>领域</span>
+              <span>需求</span>
+              <span>竞争度</span>
+              <span>推荐指数</span>
+            </div>
+            <div class="table-scroll-viewport" id="topicScrollViewport">
+              <div class="table-scroll-track" id="topicTableBody"></div>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="lib/echarts.min.js"></script>
+  <script src="js/data.js?v=20261129c"></script>
+  <script src="js/bubbles.js?v=20261129c"></script>
+  <script src="js/main.js?v=20261129c"></script>
+</body>
+</html>
